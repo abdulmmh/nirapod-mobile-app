@@ -1,3 +1,4 @@
+import 'vat_filing_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -82,6 +83,8 @@ class _VatRegistrationsScreenState extends State<VatRegistrationsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            OutlinedButton.icon(icon: const Icon(Icons.add), label: const Text('Apply for VAT registration'),
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const VatFilingScreen(registration: true)))),
             // Header block
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,

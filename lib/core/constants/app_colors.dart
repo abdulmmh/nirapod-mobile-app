@@ -2,19 +2,19 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   // Brand Colors
-  static const Color primary = Color(0xFF0F766E); // Deep Teal (Govt/Tax feeling, professional)
+  static const Color primary = Color(0xFF096E69); // Deep Teal (Govt/Tax feeling, professional)
   static const Color primaryLight = Color(0xFF14B8A6); // Bright Teal
-  static const Color primaryDark = Color(0xFF115E59); // Dark Teal
+  static const Color primaryDark = Color(0xFF123746); // Dark Teal
   
   static const Color secondary = Color(0xFFF59E0B); // Amber / Gold
   static const Color accent = Color(0xFF8B5CF6); // Purple Accent for badges/charts
 
   // Neutral Colors (Light Theme)
-  static const Color background = Color(0xFFF5F5F5); // Whitesmoke background
+  static const Color background = Color(0xFFF3F7F6); // Whitesmoke background
   static const Color surface = Colors.white;
-  static const Color textPrimary = Color(0xFF0F172A); // Dark slate
+  static const Color textPrimary = Color(0xFF152F39); // Dark slate
   static const Color textSecondary = Color(0xFF475569); // Slate gray
-  static const Color border = Color(0xFFE2E8F0); // Subtle gray border
+  static const Color border = Color(0xFFCBDAD8); // Subtle gray border
 
   // Neutral Colors (Dark Theme)
   static const Color backgroundDark = Color(0xFF0F172A); // Dark slate background

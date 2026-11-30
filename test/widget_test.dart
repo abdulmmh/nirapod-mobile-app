@@ -18,6 +18,7 @@ void main() {
       ),
     );
 
-    expect(find.text('NIRAPOD TAXPAYER'), findsOneWidget);
+    expect(find.text('Taxpayer portal'), findsOneWidget);
+    expect(find.text('QUICK SIGN IN'), findsOneWidget);
   });
 }

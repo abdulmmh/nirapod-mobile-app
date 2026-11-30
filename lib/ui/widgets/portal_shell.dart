@@ -37,14 +37,14 @@ class PortalShell extends StatelessWidget {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
+      backgroundColor: AppColors.background,
       floatingActionButton: floatingActionButton,
       drawer: screenWidth < 850 ? _buildMobileDrawer(context, activeRoute, displayName, taxpayerCategory, auth) : null,
       body: Column(
         children: [
           // ── 1. DARK GREEN NBR TOP BAR ──
           Container(
-            color: const Color(0xFF14532D), // NBR Dark Green
+            color: AppColors.primaryDark, // NBR Dark Green
             child: SafeArea(
               bottom: false,
               child: Container(
@@ -323,7 +323,7 @@ class PortalShell extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 20),
                     decoration: const BoxDecoration(
-                      color: Color(0xFFF3F4F6),
+                      color: AppColors.background,
                       border: Border(
                         top: BorderSide(color: AppColors.border, width: 1),
                       ),
@@ -446,7 +446,7 @@ class PortalShell extends StatelessWidget {
         children: [
           UserAccountsDrawerHeader(
             decoration: const BoxDecoration(
-              color: Color(0xFF14532D), // NBR Dark Green
+              color: AppColors.primaryDark, // NBR Dark Green
             ),
             accountName: Text(
               displayName,
@@ -458,7 +458,7 @@ class PortalShell extends StatelessWidget {
               child: Text(
                 displayName.isNotEmpty ? displayName[0].toUpperCase() : 'T',
                 style: const TextStyle(
-                  color: Color(0xFF14532D),
+                  color: AppColors.primaryDark,
                   fontWeight: FontWeight.bold,
                   fontSize: 24,
                 ),

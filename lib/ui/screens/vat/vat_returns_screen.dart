@@ -1,3 +1,7 @@
+import '../../../core/utils/api_client.dart';
+import '../../../core/constants/api_endpoints.dart';
+import '../../../providers/taxpayer_provider.dart';
+import 'vat_filing_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -13,6 +17,34 @@ class VatReturnsScreen extends StatefulWidget {
 }
 
 class _VatReturnsScreenState extends State<VatReturnsScreen> {
+  final Set<int> _submitting = {};
+
+  Future<void> _submitDraft(int id, String reference) async {
+    if (_submitting.contains(id)) return;
+    final taxpayer = context.read<TaxpayerProvider>().taxpayer;
+    if (taxpayer == null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text('Submit $reference?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialog, true), child: const Text('Submit')),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true || _submitting.contains(id)) return;
+    setState(() => _submitting.add(id));
+    try {
+      await apiClient.patch('${ApiEndpoints.vatReturns}/$id/status', data: {'status': 'Submitted'});
+      if (mounted) await context.read<PortalProvider>().loadAllData(taxpayer.id);
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not confirm submission. Refresh your returns to check the status.')));
+    } finally {
+      if (mounted) setState(() => _submitting.remove(id));
+    }
+  }
+
   String _searchQuery = '';
   String _statusFilter = 'All';
 
@@ -79,6 +111,8 @@ class _VatReturnsScreenState extends State<VatReturnsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            OutlinedButton.icon(icon: const Icon(Icons.add), label: const Text('New VAT return'),
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const VatFilingScreen(registration: false)))),
             // Header block
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -232,6 +266,11 @@ class _VatReturnsScreenState extends State<VatReturnsScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              if (r.status.toLowerCase() == 'draft')
+                                OutlinedButton(
+                                  onPressed: _submitting.contains(r.id) ? null : () => _submitDraft(r.id, r.returnNo),
+                                  child: const Text('Submit draft'),
+                                ),
                               // Header
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

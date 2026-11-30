@@ -372,7 +372,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             width: double.infinity,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF14532D),
+                backgroundColor: AppColors.primaryDark,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -400,7 +400,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final List<Map<String, dynamic>> menuItems;
     final screenWidth = MediaQuery.of(context).size.width;
     final double gridWidth = screenWidth.clamp(0.0, 1100.0);
-    final int crossAxisCount = screenWidth < 600 ? 3 : (screenWidth < 900 ? 4 : 6);
+    final int crossAxisCount = screenWidth < 600 ? 2 : (screenWidth < 900 ? 4 : 6);
     final double cardWidth = (gridWidth - 32 - (crossAxisCount - 1) * 12) / crossAxisCount;
     final double cardHeight = screenWidth < 600 ? 136 : 115;
     final double aspectRatio = cardWidth / cardHeight;

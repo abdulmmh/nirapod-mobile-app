@@ -1,8 +1,13 @@
+import 'dart:convert';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show appFlavor;
+import '../../../core/constants/api_endpoints.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../providers/auth_provider.dart';
 import '../../widgets/custom_button.dart';
+import 'verify_clearance_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({Key? key}) : super(key: key);
@@ -24,11 +29,38 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _fillDemoAccount(String email) {
-    setState(() {
-      _emailController.text = email;
-      _passwordController.clear();
-    });
+  void _fillDemoAccount(String email) async {
+    _emailController.text = email;
+    if (_passwordController.text.isNotEmpty) return;
+    if (appFlavor != 'local') {
+      final client = Dio(BaseOptions(connectTimeout: const Duration(seconds: 8),
+          receiveTimeout: const Duration(seconds: 8)));
+      try {
+        final response = await client.get<String>(
+          'https://nirapod-web.onrender.com/assets/runtime-config.js',
+          options: Options(responseType: ResponseType.plain),
+        );
+        final raw = response.data?.trim() ?? '';
+        const prefix = 'window.nirapodConfig = ';
+        if (raw.startsWith(prefix) && raw.endsWith(';')) {
+          final config = jsonDecode(raw.substring(prefix.length, raw.length - 1));
+          if (config is Map && config['demoMode'] == true &&
+              config['apiUrl'] == ApiEndpoints.baseUrl && config['demoPassword'] is String &&
+              mounted && _emailController.text == email && _passwordController.text.isEmpty) {
+            _passwordController.text = config['demoPassword'] as String;
+          }
+        }
+      } catch (_) {
+        // Manual sign-in remains available when public demo settings cannot be loaded.
+      } finally {
+        client.close();
+      }
+    }
+    if (mounted && _emailController.text == email && _passwordController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter the password for this account.')),
+      );
+    }
   }
 
   void _submit() async {
@@ -87,41 +119,29 @@ class _LoginScreenState extends State<LoginScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Brand Logo Logo
-                    Column(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary.withOpacity(0.1),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.shield_outlined,
-                            size: 64,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'NIRAPOD TAXPAYER',
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.2,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Secure Revenue Portal of Bangladesh',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
+                    Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(colors: [
+                          AppColors.primaryDark, AppColors.primary,
+                        ]),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Row(children: [
+                        const Icon(Icons.shield_outlined, color: Colors.white, size: 38),
+                        const SizedBox(width: 16),
+                        Expanded(child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Nirapod', style: theme.textTheme.headlineMedium?.copyWith(
+                              color: Colors.white, fontWeight: FontWeight.w700,
+                            )),
+                            const Text('Taxpayer portal', style: TextStyle(color: Colors.white)),
+                          ],
+                        )),
+                      ]),
                     ),
-                    const SizedBox(height: 40),
+                    const SizedBox(height: 16),
 
                     // Card Login Form
                     Container(
@@ -159,7 +179,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 if (val == null || val.trim().isEmpty) {
                                   return 'Email is required';
                                 }
-                                if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(val.trim())) {
+                                if (!RegExp(r'^[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+$').hasMatch(val.trim())) {
                                   return 'Enter a valid email address';
                                 }
                                 return null;
@@ -232,8 +252,15 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 24),
 
                     // Demo Accounts section
+                    TextButton.icon(
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => const VerifyClearanceScreen(),
+                      )),
+                      icon: const Icon(Icons.verified_outlined),
+                      label: const Text('Verify tax clearance'),
+                    ),
                     Text(
-                      'QUICK DEMO SIGN IN',
+                      'QUICK SIGN IN',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodySmall?.copyWith(
                         fontWeight: FontWeight.bold,
@@ -241,39 +268,19 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    Row(
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 8,
                       children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () => _fillDemoAccount('taxpayer@nirapod.example'),
-                            style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                            ),
-                            child: const Column(
-                              children: [
-                                Text('Taxpayer 1', style: TextStyle(fontWeight: FontWeight.bold)),
-                                Text('Demo account', style: TextStyle(fontSize: 10)),
-                              ],
-                            ),
+                        for (final account in const {
+                          'Nadia Rahman': 'taxpayer',
+                          'Tanvir Hasan': 'taxpayer2',
+                          'Farhan Kabir': 'trader',
+                        }.entries)
+                          OutlinedButton(
+                            onPressed: () => _fillDemoAccount('${account.value}@nirapod.example'),
+                            child: Text(account.key),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () => _fillDemoAccount('taxpayer2@nirapod.example'),
-                            style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                            ),
-                            child: const Column(
-                              children: [
-                                Text('Taxpayer 2', style: TextStyle(fontWeight: FontWeight.bold)),
-                                Text('Demo account', style: TextStyle(fontSize: 10)),
-                              ],
-                            ),
-                          ),
-                        ),
                       ],
                     ),
                   ],

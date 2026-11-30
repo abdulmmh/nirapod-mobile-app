@@ -4,7 +4,7 @@ Android taxpayer client for the Nirapod Spring Boot API.
 
 | Android flavor | Backend | Run |
 | --- | --- | --- |
-| `live` (default) | Render demo | `flutter run --flavor live` |
+| `live` (default) | Render API | `flutter run --flavor live` |
 | `local` | Spring Boot on the emulator host, port 8080 | `flutter run --flavor local` |
 
 For a physical phone, start the backend on your PC, connect both devices to the same LAN and use the PC's address. Replace the example address in the following command.
@@ -13,7 +13,7 @@ For a physical phone, start the backend on your PC, connect both devices to the 
 flutter run --flavor local --dart-define=LOCAL_API_ORIGIN=http://192.168.1.20:8080
 ```
 
-The two variants have separate application IDs and session storage. Sign in with a taxpayer account from the selected backend. The demo buttons fill the email field. Enter the password configured for that backend.
+The two variants have separate application IDs and session storage. Quick Sign In offers Nadia Rahman, Tanvir Hasan and Farhan Kabir. The live app fills an empty password field from the web app's public settings when the API URLs match. Otherwise enter the account password for the selected backend.
 
 Run `flutter test` for the app and API regression tests. Build an installable preview with `flutter build apk --debug --flavor live` or `flutter build apk --debug --flavor local`.
 

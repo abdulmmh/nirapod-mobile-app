@@ -8,7 +8,7 @@ class ApiEndpoints {
 
   static String get serverOrigin => appFlavor == 'local'
       ? Uri.parse(_localOrigin).origin
-      : 'https://nirapod-api.onrender.com';
+      : 'https://nirapod-backend-api.onrender.com';
 
   static String get baseUrl => '$serverOrigin/api';
 
